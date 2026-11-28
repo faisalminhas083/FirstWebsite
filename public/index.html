@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faletti's Hotel | Security System</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- LOGIN / SIGNUP -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-credit">Powered by <strong>Faisal Minhas</strong></div>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <h2>FALETTI'S</h2>
+                <p>HOTEL SECURITY</p>
+            </div>
+
+            <form id="loginForm">
+                <label>Email
+                    <input type="email" id="loginEmail" required autocomplete="username">
+                </label>
+                <label>Password
+                    <input type="password" id="loginPassword" required autocomplete="current-password">
+                </label>
+                <p class="forgot-link"><a href="#" onclick="switchAuth('forgot'); return false;">Forgot password?</a></p>
+                <p class="auth-error" id="loginError"></p>
+                <button class="primary-btn full">Login</button>
+                <p class="auth-switch" id="signupHint" style="display:none;">First time? <a href="#" onclick="switchAuth('signup'); return false;">Create the Admin account</a></p>
+            </form>
+
+            <form id="forgotForm" style="display:none;">
+                <h3 class="forgot-title">Forgot Password</h3>
+                <p class="forgot-question">Send a request to the Admin. The Admin will set a new password for you.</p>
+
+                <label>Registered Email
+                    <input type="email" id="forgotEmail" required autocomplete="username">
+                </label>
+                <label>Message (optional)
+                    <input type="text" id="forgotMessage" maxlength="300" autocomplete="off">
+                </label>
+
+                <p class="auth-error" id="forgotError"></p>
+                <p class="auth-success" id="forgotSuccess"></p>
+                <button class="primary-btn full">Send Request to Admin</button>
+                <p class="auth-switch"><a href="#" onclick="switchAuth('login'); return false;">Back to Login</a></p>
+            </form>
+
+            <form id="signupForm" style="display:none;">
+                <p class="forgot-question">First-time setup: this account becomes the <strong>Administrator</strong>. Other users are created by the Admin.</p>
+                <label>Full Name
+                    <input type="text" id="signupName" required autocomplete="name">
+                </label>
+                <label>Email
+                    <input type="email" id="signupEmail" required autocomplete="username">
+                </label>
+                <label>Password (min 6 characters)
+                    <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password">
+                </label>
+                <label>Confirm Password
+                    <input type="password" id="signupConfirm" required minlength="6" autocomplete="new-password">
+                </label>
+                <p class="auth-error" id="signupError"></p>
+                <button class="primary-btn full">Create Account</button>
+                <p class="auth-switch">Back to <a href="#" onclick="switchAuth('login'); return false;">Login</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION (shown after login) -->
+    <div id="app" style="display:none;">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>FALETTI'S</h2>
+            <p>HOTEL SECURITY</p>
+        </div>
+
+        <nav>
+            <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+            <button onclick="showPage('gatepass', this)">Gate Pass</button>
+            <button onclick="showPage('vehicles', this)">Vehicle Register</button>
+            <button onclick="showPage('duties', this)">Employee Duty</button>
+            <button id="navAdminBtn" style="display:none;" onclick="showPage('admin', this)">Admin Section</button>
+            <button onclick="showPage('rules', this)">Security Rules</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            Security Management System
+            <span class="powered">Powered by <strong>Faisal Minhas</strong></span>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h3>Security Management</h3>
+                <p>Faletti's Hotel Lahore</p>
+            </div>
+            <div class="topbar-right">
+                <div class="user-chip">
+                    <div class="avatar" id="userAvatar">SA</div>
+                    <div class="user-meta">
+                        <strong id="userName">Security Admin</strong>
+                        <span id="userEmail">Security Department</span>
+                        <span class="role-pill" id="userRole"></span>
+                    </div>
+                </div>
+                <button type="button" class="logout-btn" id="logoutBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+            <h1>Security Dashboard</h1>
+            <p class="subtitle">Welcome to Faletti's Hotel Security Department.</p>
+
+            <div class="welcome-banner">
+                <div>
+                    <span class="welcome-small" id="greeting">Welcome back</span>
+                    <h2 id="welcomeName">Security Admin</h2>
+                    <p id="welcomeDate"></p>
+                </div>
+                <div class="welcome-badge" id="welcomeBadge"></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <p>Vehicles Inside</p>
+                    <h2 id="insideCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Gate Passes</p>
+                    <h2 id="passCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Employees on Duty</p>
+                    <h2 id="dutyCount">0</h2>
+                </div>
+                <div class="stat">
+                    <p>Vehicle Movements</p>
+                    <h2 id="movementCount">0</h2>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Recent Vehicle Activities</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle Number</th>
+                                <th>Driver</th>
+                                <th>Movement</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentVehicles"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- GATE PASS -->
+        <section id="gatepass" class="page">
+            <h1>Gate Pass Management</h1>
+            <p class="subtitle">Generate and manage hotel gate passes.</p>
+
+            <div class="panel">
+                <h2>Generate New Gate Pass</h2>
+
+                <form id="gateForm">
+                    <div class="form-grid">
+                        <label>Person / Company Name
+                            <input type="text" id="person" required>
+                        </label>
+
+                        <label>CNIC Number
+                            <input type="text" id="cnic" required inputmode="numeric" maxlength="15" placeholder="12345-1234567-1" autocomplete="off">
+                        </label>
+
+                        <label>Phone Number
+                            <input type="tel" id="phone" required maxlength="25" placeholder="0300-1234567" autocomplete="off">
+                        </label>
+
+                        <label>Purpose / Hall
+                            <input type="text" id="department">
+                        </label>
+
+                        <label>Gate Pass Type
+                            <select id="passType">
+                                <option>Outward</option>
+                                <option>Inward</option>
+                                <option>Returnable</option>
+                            </select>
+                        </label>
+
+                        <label>Approved By
+                            <input type="text" id="approvedBy" required>
+                        </label>
+                    </div>
+
+                    <label>Address
+                        <input type="text" id="address" required maxlength="300" placeholder="House / street / city">
+                    </label>
+
+                    <label>Items Description
+                        <textarea id="items" required></textarea>
+                    </label>
+
+                    <button class="primary-btn">Generate Gate Pass</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Gate Pass Records</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pass ID</th>
+                                <th>Person</th>
+                                <th>CNIC</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Department</th>
+                                <th>Type</th>
+                                <th>Items</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gateRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VEHICLES -->
+        <section id="vehicles" class="page">
+            <h1>Vehicle Register</h1>
+            <p class="subtitle">Manage vehicle entry and exit records.</p>
+
+            <div class="panel">
+                <h2>Record Vehicle Movement</h2>
+
+                <form id="vehicleForm">
+                    <div class="form-grid">
+                        <label>Vehicle Number
+                            <input id="vehicleNumber" required placeholder="LEA-1234">
+                        </label>
+
+                        <label>Driver Name
+                            <input id="driverName" required>
+                        </label>
+
+                        <label>Vehicle Type
+                            <select id="vehicleType">
+                                <option>Car</option>
+                                <option>Motorcycle</option>
+                                <option>Van</option>
+                                <option>Truck</option>
+                                <option>Other</option>
+                            </select>
+                        </label>
+
+                        <label>Movement
+                            <select id="movement">
+                                <option>In</option>
+                                <option>Out</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label>Purpose
+                        <input id="purpose" required>
+                    </label>
+
+                    <button class="primary-btn">Save Vehicle Record</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Vehicle Movement History</h2>
+                    <div class="print-actions">
+                        <button type="button" id="printVehicleReportBtn" class="print-btn">Print Results</button>
+                        <button type="button" id="printAllVehicleBtn" class="print-btn print-all">Print All</button>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <select id="searchBy">
+                        <option value="all">All (Vehicle / Person)</option>
+                        <option value="vehicle">Vehicle Number</option>
+                        <option value="person">Person (Driver)</option>
+                    </select>
+                    <input type="text" id="vehicleSearch" placeholder="Search vehicle number or person name...">
+                    <button type="button" id="searchBtn" class="search-btn">Search</button>
+                    <button type="button" id="clearSearchBtn" class="clear-btn">Clear</button>
+                </div>
+                <p class="search-info" id="searchInfo"></p>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Driver</th>
+                                <th>Type</th>
+                                <th>Purpose</th>
+                                <th>Movement</th>
+                                <th>Date / Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicleRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- DUTY -->
+        <section id="duties" class="page">
+            <h1>Employee Duty Deployment</h1>
+            <p class="subtitle">Assign security staff to hotel locations.</p>
+
+            <div class="panel">
+                <h2>Assign Employee Duty</h2>
+
+                <form id="dutyForm">
+                    <div class="form-grid">
+                        <label>Employee Name
+                            <input id="employeeName" required>
+                        </label>
+
+                        <label>Employee ID
+                            <input id="employeeId">
+                        </label>
+
+                        <label>Duty Location
+                            <select id="dutyLocation">
+                                <option>Main Gate</option>
+                                <option>Hotel Lobby</option>
+                                <option>Parking Area</option>
+                                <option>Back Gate</option>
+                                <option>CCTV Control Room</option>
+                                <option>Floor Security</option>
+                            </select>
+                        </label>
+
+                        <label>Duty Shift
+                            <select id="shift">
+                                <option>Morning</option>
+                                <option>Evening</option>
+                                <option>Night</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <button class="primary-btn">Assign Duty</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Employee Duty Records</h2>
+                    <div class="print-actions">
+                        <button type="button" id="printDutyBtn" class="print-btn">Print Results</button>
+                        <button type="button" id="printAllDutyBtn" class="print-btn print-all">Print All</button>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <select id="dutySearchBy">
+                        <option value="all">All (Name / Employee ID)</option>
+                        <option value="name">Employee Name</option>
+                        <option value="id">Employee ID</option>
+                    </select>
+                    <input type="text" id="dutySearch" placeholder="Search employee name or ID...">
+                    <button type="button" id="dutySearchBtn" class="search-btn">Search</button>
+                    <button type="button" id="dutyClearBtn" class="clear-btn">Clear</button>
+                </div>
+                <p class="search-info" id="dutySearchInfo"></p>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Employee ID</th>
+                                <th>Location</th>
+                                <th>Shift</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dutyRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECURITY RULES -->
+        <section id="rules" class="page">
+            <h1>Hotel Security Rules</h1>
+            <p class="subtitle">Standard operating procedures for security staff.</p>
+
+            <div class="panel rules">
+                <h2>01. Gate Pass Rules</h2>
+                <ul>
+                    <li>Verify approval before issuing any gate pass.</li>
+                    <li>Hotel property cannot leave without authorization.</li>
+                    <li>Check item description and quantity.</li>
+                    <li>Maintain proper gate pass records.</li>
+                </ul>
+            </div>
+
+            <div class="panel rules">
+                <h2>02. Vehicle Security Rules</h2>
+                <ul>
+                    <li>Record every vehicle entering the hotel.</li>
+                    <li>Check vehicle registration numbers.</li>
+                    <li>Record driver details and purpose.</li>
+                    <li>Maintain entry and exit records.</li>
+                </ul>
+            </div>
+
+            <div class="panel rules">
+                <h2>03. Employee Duty Rules</h2>
+                <ul>
+                    <li>Employees must report to their assigned locations.</li>
+                    <li>Do not leave duty posts without permission.</li>
+                    <li>Maintain proper shift handover.</li>
+                    <li>Wear the official security uniform.</li>
+                </ul>
+            </div>
+
+            <div class="panel rules">
+                <h2>04. General Security Rules</h2>
+                <ul>
+                    <li>Maintain guest privacy.</li>
+                    <li>Report suspicious activities immediately.</li>
+                    <li>Keep emergency exits clear.</li>
+                    <li>Follow hotel emergency procedures.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ADMIN SECTION (only built for / shown to Admin) -->
+        <section id="admin" class="page">
+            <h1>Admin Section</h1>
+            <p class="subtitle">Create user accounts and answer password requests.</p>
+
+            <div class="panel">
+                <h2>Create New User</h2>
+                <form id="adminUserForm" autocomplete="off">
+                    <div class="form-grid">
+                        <label>Full Name
+                            <input type="text" id="adminUserName" required minlength="2">
+                        </label>
+                        <label>Email
+                            <input type="email" id="adminUserEmail" required>
+                        </label>
+                        <label>Password (min 6 characters)
+                            <input type="text" id="adminUserPassword" required minlength="6" autocomplete="off">
+                        </label>
+                        <label>Role
+                            <select id="adminUserRole">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="auth-error" id="adminUserError"></p>
+                    <button class="primary-btn">Create User</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Registered Users</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr>
+                        </thead>
+                        <tbody id="adminUserRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Password Requests</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr><th>User</th><th>Email</th><th>Message</th><th>Status</th><th>New Password</th></tr>
+                        </thead>
+                        <tbody id="passwordRequestRecords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    </div>
+
+    <!-- Scripts load in this order (top to bottom) -->
+    <script src="js/config.js"></script>      <!-- 1. backend address        -->
+    <script src="js/api.js"></script>         <!-- 2. talks to the backend   -->
+    <script src="js/helpers.js"></script>     <!-- 3. small shared tools     -->
+    <script src="js/state.js"></script>       <!-- 4. data kept in browser   -->
+    <script src="js/auth.js"></script>        <!-- 5. login / session        -->
+    <script src="js/navigation.js"></script>  <!-- 6. sidebar + load data    -->
+    <script src="js/gatepass.js"></script>    <!-- 7. gate pass              -->
+    <script src="js/vehicles.js"></script>    <!-- 8. vehicle register       -->
+    <script src="js/duties.js"></script>      <!-- 9. employee duty          -->
+    <script src="js/dashboard.js"></script>   <!-- 10. dashboard             -->
+    <script src="js/admin.js"></script>       <!-- 11. admin section         -->
+    <script src="js/main.js"></script>        <!-- 12. start the app (last)  -->
+</body>
+</html>
